@@ -1,0 +1,28 @@
+bundle:
+  name: adventure_works_pipeline
+
+resources:
+  jobs:
+    full_chain:
+      name: adventure_works_full_chain
+      tasks:
+        - task_key: load_csv_to_bronze
+          notebook_task:
+            notebook_path: ./00_Load_Raw_to_Bronze.ipynb
+        - task_key: bronze_to_silver
+          depends_on:
+            - task_key: load_csv_to_bronze
+          notebook_task:
+            notebook_path: ./01_Bronze_to_Silver_Full_Load.ipynb
+        - task_key: silver_to_gold
+          depends_on:
+            - task_key: bronze_to_silver
+          notebook_task:
+            notebook_path: ./02_Silver_to_Gold_KPIs.ipynb
+
+targets:
+  dev:
+    mode: development
+    default: true
+  prod:
+    mode: production
